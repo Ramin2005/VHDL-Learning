@@ -167,6 +167,7 @@ ARCHITECTURE struct OF ALU_SizeOptimized IS
     SIGNAL TempResult : STD_LOGIC_VECTOR(63 DOWNTO 0);
 
     -- Enable and Select Signals
+    SIGNAL AdderEnable : STD_LOGIC;
     SIGNAL Enable : STD_LOGIC_VECTOR(63 DOWNTO 0);
 
     -- Constants
@@ -217,6 +218,7 @@ BEGIN
     TempCarry <= to_unsigned(1, 65) AND (64 DOWNTO 0 => (Enable(1) OR Enable(3)));
 
     TempAdderOut <= unsigned(TempAdderInput1) + unsigned(TempAdderInput2) + TempCarry;
+    AdderResult <= STD_LOGIC_VECTOR(TempAdderOut(63 DOWNTO 0));
     ------------------------------------------------------------------------------------------
 
     ------------------------------------------------------------------------------------------
@@ -426,27 +428,13 @@ BEGIN
 
     ------------------------------------------------------------------------------------------
     -- Multiplexing
+    AdderEnable <= Enable(0) OR Enable(1) OR Enable(2) OR Enable(3) OR Enable(52)
+        OR Enable(53) OR Enable(54) OR Enable(55) OR Enable(56) OR Enable(57);
+
     TempResult <=
-        -- Arithmetic operations
-        (ResultADD AND (63 DOWNTO 0 => Enable(0)))
-        OR (ResultSUB AND (63 DOWNTO 0 => Enable(1)))
-        OR (ResultADDW AND (63 DOWNTO 0 => Enable(2)))
-        OR (ResultSUBW AND (63 DOWNTO 0 => Enable(3)))
+        (AdderResult AND (63 DOWNTO 0 => AdderEnable))
         OR (ResultABS AND (63 DOWNTO 0 => Enable(4)))
         OR (ResultABSW AND (63 DOWNTO 0 => Enable(5)))
-        OR (ResultMUL AND (63 DOWNTO 0 => Enable(6)))
-        OR (ResultMULH AND (63 DOWNTO 0 => Enable(7)))
-        OR (ResultMULHSU AND (63 DOWNTO 0 => Enable(8)))
-        OR (ResultMULHU AND (63 DOWNTO 0 => Enable(9)))
-        OR (ResultMULW AND (63 DOWNTO 0 => Enable(10)))
-        OR (ResultDIV AND (63 DOWNTO 0 => Enable(11)))
-        OR (ResultDIVU AND (63 DOWNTO 0 => Enable(12)))
-        OR (ResultDIVW AND (63 DOWNTO 0 => Enable(13)))
-        OR (ResultDIVUW AND (63 DOWNTO 0 => Enable(14)))
-        OR (ResultREM AND (63 DOWNTO 0 => Enable(15)))
-        OR (ResultREMU AND (63 DOWNTO 0 => Enable(16)))
-        OR (ResultREMW AND (63 DOWNTO 0 => Enable(17)))
-        OR (ResultREMUW AND (63 DOWNTO 0 => Enable(18)))
         -- Logic operations
         OR (ResultNOT AND (63 DOWNTO 0 => Enable(19)))
         OR (ResultAND AND (63 DOWNTO 0 => Enable(20)))
@@ -485,13 +473,6 @@ BEGIN
         OR (ResultCLZ AND (63 DOWNTO 0 => Enable(49)))
         OR (ResultCTZ AND (63 DOWNTO 0 => Enable(50)))
         OR (ResultCPOP AND (63 DOWNTO 0 => Enable(51)))
-        -- Custom Shift and Add (ZBA) operations
-        OR (ResultSH1ADD AND (63 DOWNTO 0 => Enable(52)))
-        OR (ResultSH2ADD AND (63 DOWNTO 0 => Enable(53)))
-        OR (ResultSH3ADD AND (63 DOWNTO 0 => Enable(54)))
-        OR (ResultSH4ADD AND (63 DOWNTO 0 => Enable(55)))
-        OR (ResultSH8ADD AND (63 DOWNTO 0 => Enable(56)))
-        OR (ResultADDUW AND (63 DOWNTO 0 => Enable(57)))
         -- Custom Bit Manipulation operations
         OR (ResultBSET AND (63 DOWNTO 0 => Enable(58)))
         OR (ResultBCLR AND (63 DOWNTO 0 => Enable(59)))
@@ -500,18 +481,6 @@ BEGIN
         -- Other Custom operations
         OR (ResultREV8 AND (63 DOWNTO 0 => Enable(62)))
         OR (ResultORCB AND (63 DOWNTO 0 => Enable(63)));
-
-    Cout <=
-        (CoutADD AND Enable(0))
-        OR (CoutSUB AND Enable(1))
-        OR (CoutADDW AND Enable(2))
-        OR (CoutSUBW AND Enable(3));
-
-    Overflow <=
-        (OverflowADD AND Enable(0))
-        OR (OverflowSUB AND Enable(1))
-        OR (OverflowADDW AND Enable(2))
-        OR (OverflowSUBW AND Enable(3));
 
     Result <= TempResult;
 
