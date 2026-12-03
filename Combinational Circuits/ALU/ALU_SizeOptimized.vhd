@@ -95,7 +95,7 @@ ENTITY ALU_SizeOptimized IS
 END ENTITY ALU_SizeOptimized;
 
 -- Architecture of ALU
-ARCHITECTURE struct OF ALU_SizeOptimized IS
+ARCHITECTURE Struct OF ALU_SizeOptimized IS
 
     -- Adder Unit Result
     SIGNAL AdderResult : STD_LOGIC_VECTOR(63 DOWNTO 0);
@@ -141,35 +141,42 @@ ARCHITECTURE struct OF ALU_SizeOptimized IS
     SIGNAL ResultORCB : STD_LOGIC_VECTOR(63 DOWNTO 0);
 
     -- Temporary signals
-    -- Adder Unit Results
+    -- Adder Unit Temps
     SIGNAL TempAdderOut : unsigned(64 DOWNTO 0);
-    SIGNAL TempCarry : unsigned(64 DOWNTO 0);
-    SIGNAL TempAdderInput1 : STD_LOGIC_VECTOR(64 DOWNTO 0);
-    SIGNAL TempAdderInput2 : STD_LOGIC_VECTOR(64 DOWNTO 0);
-    
-    -- Multiplier Unit Results
-    
+    SIGNAL TempCarryIn : unsigned(64 DOWNTO 0);
+    SIGNAL TempAdderInput1, TempAdderInput2 : STD_LOGIC_VECTOR(64 DOWNTO 0);
+
+    -- Multiplier Unit Temps
+    SIGNAL TempMultiplierOut : unsigned(127 DOWNTO 0);
+    SIGNAL TempMultiplierInput1, TempMultiplierInput2 : STD_LOGIC_VECTOR(63 DOWNTO 0);
+    SIGNAL TempProdLow, TempProdHi : unsigned(63 DOWNTO 0);
 
     -- 5, 6 Low bit unsigned temps
     SIGNAL TempBN5 : unsigned(4 DOWNTO 0);
     SIGNAL TempBN6 : unsigned(5 DOWNTO 0);
     SIGNAL TempBS : STD_LOGIC_VECTOR(63 DOWNTO 0);
+
     -- 32 Low bits temps
     SIGNAL TempAL, TempBL : STD_LOGIC_VECTOR(31 DOWNTO 0) := (OTHERS => '0');
+
     -- Signed and Unsigned of A, B, AL, BL temps
     SIGNAL TempSA, TempSB : signed (63 DOWNTO 0) := (OTHERS => '0');
     SIGNAL TempUA, TempUB : unsigned (63 DOWNTO 0) := (OTHERS => '0');
     SIGNAL TempSAL, TempSBL : signed (31 DOWNTO 0) := (OTHERS => '0');
     SIGNAL TempUAL, TempUBL : unsigned (31 DOWNTO 0) := (OTHERS => '0');
+
     -- Abs of Signed of A, B, AL, BL temps
     SIGNAL TempAbsA, TempAbsB : signed (63 DOWNTO 0) := (OTHERS => '0');
     SIGNAL TempAbsAL, TempAbsBL : signed (31 DOWNTO 0) := (OTHERS => '0');
+
     -- Shift and Routing temps
     SIGNAL TempSLLW, TempSRLW, TempSRAW : STD_LOGIC_VECTOR(31 DOWNTO 0);
     SIGNAL TempROLW, TempRORW : STD_LOGIC_VECTOR(31 DOWNTO 0);
+
     -- Other operations temps
     SIGNAL TempORCB0, TempORCB1, TempORCB2, TempORCB3, TempORCB4,
     TempORCB5, TempORCB6, TempORCB7 : STD_LOGIC_VECTOR(7 DOWNTO 0);
+
     -- Result temp
     SIGNAL TempResult : STD_LOGIC_VECTOR(63 DOWNTO 0);
 
@@ -222,18 +229,29 @@ BEGIN
         (((64 DOWNTO 32 => '0') & B(31 DOWNTO 0)) AND (64 DOWNTO 0 => Enable(2))) OR
         (((64 DOWNTO 32 => '0') & (NOT B(31 DOWNTO 0))) AND (64 DOWNTO 0 => Enable(3)));
 
-    TempCarry <= to_unsigned(1, 65) AND (64 DOWNTO 0 => (Enable(1) OR Enable(3)));
+    TempCarryIn <= to_unsigned(1, 65) AND (64 DOWNTO 0 => (Enable(1) OR Enable(3)));
 
-    TempAdderOut <= unsigned(TempAdderInput1) + unsigned(TempAdderInput2) + TempCarry;
+    TempAdderOut <= unsigned(TempAdderInput1) + unsigned(TempAdderInput2) + TempCarryIn;
     AdderResult <= STD_LOGIC_VECTOR(TempAdderOut(63 DOWNTO 0));
     ------------------------------------------------------------------------------------------
 
     ------------------------------------------------------------------------------------------
-    -- Divider Unit 
+    -- Multiplier Unit 
+    TempMultiplierInput1 <= (A AND (63 DOWNTO 0 => (Enable(6) OR Enable(7) OR Enable(8) OR Enable(9))))
+        OR (((31 DOWNTO 0 => '0') & A(31 DOWNTO 0)) AND (63 DOWNTO 0 => Enable(10)));
+
+    TempMultiplierInput2 <= (B AND (63 DOWNTO 0 => (Enable(6) OR Enable(7) OR Enable(8) OR Enable(9))))
+        OR (((31 DOWNTO 0 => '0') & B(31 DOWNTO 0)) AND (63 DOWNTO 0 => Enable(10)));
+
+    TempMultiplierOut <= unsigned(TempMultiplierInput1) * unsigned(TempMultiplierInput2);
+
+    TempProdLow <= TempMultiplierOut(63 DOWNTO 0);
+    TempProdHi <= TempMultiplierOut(127 DOWNTO 64);
+    
     ------------------------------------------------------------------------------------------
 
     ------------------------------------------------------------------------------------------
-    -- Multiplier Unit 
+    -- Divider Unit 
     ------------------------------------------------------------------------------------------
 
     ------------------------------------------------------------------------------------------
