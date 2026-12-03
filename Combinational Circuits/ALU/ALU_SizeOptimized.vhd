@@ -97,8 +97,11 @@ END ENTITY ALU_SizeOptimized;
 -- Architecture of ALU
 ARCHITECTURE struct OF ALU_SizeOptimized IS
 
-    -- Adder Result
+    -- Adder Unit Result
     SIGNAL AdderResult : STD_LOGIC_VECTOR(63 DOWNTO 0);
+
+    -- Multiplier Unit Results
+    SIGNAL MultiplierResult : STD_LOGIC_VECTOR(63 DOWNTO 0);
 
     -- Arithmetic result signals
     SIGNAL ResultABS, ResultABSW : STD_LOGIC_VECTOR(63 DOWNTO 0);
@@ -138,10 +141,14 @@ ARCHITECTURE struct OF ALU_SizeOptimized IS
     SIGNAL ResultORCB : STD_LOGIC_VECTOR(63 DOWNTO 0);
 
     -- Temporary signals
+    -- Adder Unit Results
     SIGNAL TempAdderOut : unsigned(64 DOWNTO 0);
     SIGNAL TempCarry : unsigned(64 DOWNTO 0);
     SIGNAL TempAdderInput1 : STD_LOGIC_VECTOR(64 DOWNTO 0);
     SIGNAL TempAdderInput2 : STD_LOGIC_VECTOR(64 DOWNTO 0);
+    
+    -- Multiplier Unit Results
+    
 
     -- 5, 6 Low bit unsigned temps
     SIGNAL TempBN5 : unsigned(4 DOWNTO 0);
